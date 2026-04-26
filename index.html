@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganpati Web Solutions | Pro AI Video Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Dancing+Script&family=IM+Fell+DW+Pica+SC&family=Lobster&family=Montserrat&family=Noticia+Text&family=Oswald&family=Permanent+Marker&family=Playfair+Display&family=Press+Start+2P&family=Roboto&family=Saira+Stencil+One&family=Special+Elite&family=Stalinist+One&family=Ultra&family=Hind&family=Kalam&family=Martel&family=Poppins&family=Teko&family=Atma&family=Galada&family=Mina&family=Tiro+Bangla&family=Amiri&family=Gulzar&family=Lateef&family=Noto+Nastaliq+Urdu&family=Noto+Sans+Oriya&display=swap');
+        
+        .marquee-footer { animation: rgbMagic 5s infinite linear; font-weight: 800; white-space: nowrap; }
+        @keyframes rgbMagic { 0% { color: #ff0000; } 20% { color: #00ff00; } 40% { color: #0000ff; } 100% { color: #00ffff; } }
+        
+        .page { display: none; min-height: 100vh; }
+        .page.active { display: block; }
+        
+        #splash { background: #000; height: 100vh; display: flex; justify-content: center; align-items: center; z-index: 10000; position: fixed; width: 100%; top: 0; left: 0; }
+        .cinematic-title { font-size: 2.5rem; letter-spacing: 6px; background: linear-gradient(to right, #1e293b, #fff, #1e293b); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shine 2s linear infinite; }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        .header-rect { height: 140px; margin: 8px; border-radius: 12px; border: 2px solid #3b82f6; overflow: hidden; position: relative; }
+        .slide-img { width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: opacity 1s; }
+        .slide-img.active { opacity: 0.5; }
+
+        .btn-small { padding: 4px 10px; font-size: 0.65rem; font-weight: 700; border-radius: 4px; cursor: pointer; text-transform: uppercase; transition: 0.3s; display: inline-flex; align-items: center; justify-content: center; }
+        
+        .template-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; padding: 15px; }
+        .template-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; overflow: hidden; position: relative; }
+        .media-container { width: 100%; height: 110px; background: #000; overflow: hidden; }
+        .temp-media { width: 100%; height: 100%; object-fit: cover; }
+        
+        #designBoxArea { width: 100%; max-width: 800px; height: 400px; background: #000; margin: 0 auto; position: relative; border: 2px solid #a855f7; border-radius: 12px; overflow: hidden; }
+        #canvasWrapper { position: absolute; top:0; left:0; width:100%; height:100%; z-index: 10; pointer-events: none; }
+        #canvasWrapper canvas { pointer-events: auto; }
+        #bgMediaContent { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+
+        /* Video Controls Hub (Below Box) */
+        .video-ctrl-hub { background: #0f172a; border: 1px solid #334155; padding: 10px; border-radius: 8px; margin-top: 10px; display: flex; gap: 10px; align-items: center; justify-content: center; }
+        .ctrl-btn { width: 40px; height: 40px; font-size: 14px; background: #3b82f6; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+        .ctrl-btn:hover { background: #2563eb; transform: scale(1.1); }
+        .ctrl-btn.active { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+        .ctrl-label { font-size: 10px; color: #94a3b8; text-transform: uppercase; margin-bottom: 5px; text-align: center; }
+    </style>
+</head>
+<body class="bg-slate-950 text-white selection:bg-blue-500 overflow-x-hidden">
+
+    <div id="splash">
+        <div class="text-center">
+            <h1 class="cinematic-title font-black uppercase">GANPATI</h1>
+            <p class="text-blue-400 tracking-[4px] text-[10px] mt-2">AI CINEMATIC STUDIO</p>
+        </div>
+    </div>
+
+    <div id="siteHeader" class="hidden">
+        <div class="header-rect flex items-center justify-center">
+            <h2 id="header-text" class="relative z-10 text-lg font-black italic bg-black/60 px-4 py-1 rounded border-b border-blue-500 text-center">AI Web Solutions</h2>
+            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800" class="slide-img active">
+            <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800" class="slide-img">
+        </div>
+    </div>
+
+    <div id="navPage" class="page container mx-auto p-4 text-center active">
+        <div class="bg-white/5 p-8 rounded-xl border border-white/10 max-w-sm mx-auto space-y-4">
+            <button onclick="showPage('postPage')" class="btn-small bg-purple-600 w-full py-3">AI Writer & Translate</button>
+            <button onclick="initStudio(); showPage('studioPage');" class="btn-small bg-blue-800 w-full py-3">205+ AI Studio (Audio Enabled)</button>
+            <a href="https://forms.gle/8FtHAxjRUH6iRUxU6" target="_blank" class="btn-small inline-block bg-emerald-600 w-full py-3">Open Google Form</a>
+        </div>
+    </div>
+
+    <div id="postPage" class="page container mx-auto p-4">
+        <div class="bg-slate-900 p-4 rounded-xl border border-blue-500/30">
+            <button onclick="runAITranslate()" class="btn-small bg-emerald-700 mb-2">Translate</button>
+            <div id="engBox" contenteditable="true" class="bg-black/50 p-3 rounded mb-2 min-h-[100px]"></div>
+            <div id="hinBox" class="bg-blue-900/10 p-3 rounded italic text-blue-300 min-h-[100px]">Hindi Output...</div>
+            <button onclick="showPage('navPage')" class="btn-small bg-gray-800 mt-4">Main Menu</button>
+        </div>
+    </div>
+
+    <div id="studioPage" class="page container mx-auto pb-24">
+        <div class="p-4 flex justify-between items-center sticky top-0 bg-slate-950 z-20 border-b border-white/10">
+            <h2 class="text-xs font-black text-purple-400 uppercase">Select AI Template</h2>
+            <button onclick="showPage('navPage')" class="btn-small bg-red-900">Back</button>
+        </div>
+        <div id="templateContainer" class="template-grid"></div>
+    </div>
+
+    <div id="editorPage" class="page container mx-auto p-4 pb-24">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div class="flex gap-2">
+                <button onclick="takeScreenshot()" class="btn-small bg-yellow-500 text-black">📸 Screenshot</button>
+                <button onclick="deleteLayer()" class="btn-small bg-red-600">Delete Object</button>
+            </div>
+            <button onclick="showPage('studioPage')" class="btn-small bg-slate-800">Gallery</button>
+        </div>
+
+        <div id="designBoxArea">
+            <video id="bgMediaContent" loop playsinline></video>
+            <img id="bgImgContent" class="hidden absolute top-0 left-0 w-full h-full object-cover">
+            <div id="canvasWrapper">
+                <canvas id="mainCanvas"></canvas>
+            </div>
+        </div>
+
+        <div id="vidCtrlHub" class="hidden">
+            <div class="ctrl-label">Background Video Player</div>
+            <div class="video-ctrl-hub">
+                <div class="ctrl-btn" onclick="controlVideo('play')" title="Play with Sound"><i class="fas fa-play"></i></div>
+                <div class="ctrl-btn" onclick="controlVideo('pause')" title="Pause"><i class="fas fa-pause"></i></div>
+                <div class="ctrl-btn" onclick="controlVideo('stop')" title="Stop"><i class="fas fa-stop"></i></div>
+                <div class="ctrl-btn" id="loopBtn" onclick="controlVideo('loop')" title="Loop Toggle"><i class="fas fa-sync"></i></div>
+            </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2">
+            <div class="bg-slate-900 p-2 rounded border border-white/10">
+                <label class="text-[7px] text-blue-400 block mb-1">BG VIDEO / GIF</label>
+                <input type="file" id="videoBgUpload" class="hidden" accept="video/*,image/gif" onchange="loadFullBgMedia(event)">
+                <button onclick="document.getElementById('videoBgUpload').click()" class="btn-small bg-blue-600 w-full">UPLOAD FIT BG</button>
+            </div>
+            <div class="bg-slate-900 p-2 rounded border border-white/10">
+                <label class="text-[7px] text-purple-400 block mb-1">200+ AI MAGIC VID</label>
+                <button onclick="magicalAIVideo()" class="btn-small bg-purple-700 w-full">SET AI VIDEO</button>
+            </div>
+            <div class="bg-slate-900 p-2 rounded border border-white/10">
+                <label class="text-[7px] text-green-400 block mb-1">PNG OVERLAY</label>
+                <input type="file" id="layerUpload" class="hidden" accept="image/png" onchange="addFabricLayer(event)">
+                <button onclick="document.getElementById('layerUpload').click()" class="btn-small bg-green-700 w-full">ADD PNG</button>
+            </div>
+            <div class="bg-slate-900 p-2 rounded border border-white/10">
+                <label class="text-[7px] text-yellow-400 block mb-1">MULTI-LANG TEXT</label>
+                <button onclick="addFabricText()" class="btn-small bg-orange-600 w-full">SET FONT TEXT</button>
+            </div>
+        </div>
+
+        <div class="mt-2 bg-slate-900 p-2 rounded border border-white/10">
+            <select id="fontPicker" class="w-full bg-slate-800 text-[10px] p-2 rounded" onchange="updateFabricFont(this.value)">
+                <option value="Montserrat">Modern Sans</option>
+                <option value="Teko">Hindi Bold (Teko)</option>
+                <option value="Kalam">Hindi Cursive (Kalam)</option>
+                <option value="Noto Nastaliq Urdu">Urdu Nastaliq</option>
+                <option value="Tiro Bangla">Bengali Classic</option>
+                <option value="Noto Sans Oriya">Odiya Script</option>
+            </select>
+        </div>
+    </div>
+
+    <footer class="fixed bottom-0 w-full bg-black/95 py-2 border-t border-blue-900/50 z-50">
+        <marquee behavior="alternate" class="marquee-footer text-[10px]">
+            Developed by Mr Anshu Triwedi (Engg.) ✳️ GANPATI WEB SOLUTIONS ✳️ Jamshedpur ✳️ 8210422848 ✳️
+        </marquee>
+    </footer>
+
+    <script>
+        let fabricCanvas;
+        let currentTemplateMedia = {}; 
+
+        window.addEventListener('load', () => {
+            fabricCanvas = new fabric.Canvas('mainCanvas', { width: 800, height: 400 });
+            setTimeout(() => {
+                document.getElementById('splash').style.display = 'none';
+                document.getElementById('siteHeader').classList.remove('hidden');
+                startHeaderSlides();
+            }, 2000);
+        });
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function initStudio() {
+            const container = document.getElementById('templateContainer');
+            if(container.innerHTML !== "") return;
+            for(let i=1; i<=205; i++) {
+                const originalUrl = `https://picsum.photos/seed/ganpati${i}/300/200`;
+                currentTemplateMedia[i] = { url: originalUrl, type: 'image' };
+                const card = document.createElement('div');
+                card.className = "template-card";
+                card.innerHTML = `
+                    <div class="media-container" id="media-box-${i}"><img src="${originalUrl}" class="temp-media"></div>
+                    <div class="p-2 space-y-1">
+                        <button onclick="changeMedia(${i})" class="btn-small bg-orange-600 w-full">Change Media</button>
+                        <button onclick="openEditor(${i})" class="btn-small bg-purple-700 w-full">Edit</button>
+                        <button onclick="resetTemplate(${i}, '${originalUrl}')" class="btn-small bg-blue-900 w-full">Reset Original</button>
+                    </div>`;
+                container.appendChild(card);
+            }
+        }
+
+        function changeMedia(id) {
+            const inp = document.createElement('input');
+            inp.type = 'file'; inp.accept = 'video/*,image/*';
+            inp.onchange = (e) => {
+                const file = e.target.files[0];
+                const url = URL.createObjectURL(file);
+                const type = file.type.startsWith('video') ? 'video' : 'image';
+                currentTemplateMedia[id] = { url, type };
+                document.getElementById(`media-box-${id}`).innerHTML = type === 'video' ? `<video src="${url}" muted class="temp-media"></video>` : `<img src="${url}" class="temp-media">`;
+            };
+            inp.click();
+        }
+
+        function resetTemplate(id, url) {
+            currentTemplateMedia[id] = { url, type: 'image' };
+            document.getElementById(`media-box-${id}`).innerHTML = `<img src="${url}" class="temp-media">`;
+        }
+
+        function openEditor(id) {
+            showPage('editorPage');
+            const media = currentTemplateMedia[id];
+            setBoxMedia(media.url, media.type);
+        }
+
+        function setBoxMedia(url, type) {
+            const vid = document.getElementById('bgMediaContent');
+            const img = document.getElementById('bgImgContent');
+            const hub = document.getElementById('vidCtrlHub');
+            
+            if(type === 'video' || url.includes('.mp4')) {
+                img.classList.add('hidden'); 
+                vid.classList.remove('hidden'); 
+                hub.classList.remove('hidden');
+                vid.src = url; 
+                vid.muted = true; // Auto-muted for initial load browser policy
+                vid.pause();
+            } else {
+                vid.classList.add('hidden'); 
+                img.classList.remove('hidden'); 
+                hub.classList.add('hidden');
+                img.src = url;
+            }
+        }
+
+        function controlVideo(action) {
+            const vid = document.getElementById('bgMediaContent');
+            if(action === 'play') {
+                vid.muted = false; // SOUND COMES AFTER PLAY
+                vid.play();
+            }
+            if(action === 'pause') vid.pause();
+            if(action === 'stop') { vid.pause(); vid.currentTime = 0; }
+            if(action === 'loop') {
+                vid.loop = !vid.loop;
+                document.getElementById('loopBtn').classList.toggle('active', vid.loop);
+            }
+        }
+
+        function takeScreenshot() {
+            html2canvas(document.getElementById('designBoxArea')).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Ganpati_AI_Studio.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+
+        function addFabricLayer(e) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = (f) => {
+                fabric.Image.fromURL(f.target.result, (img) => {
+                    img.scaleToWidth(150);
+                    fabricCanvas.add(img).setActiveObject(img);
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addFabricText() {
+            const txt = prompt("Enter Text:");
+            if(txt) {
+                const t = new fabric.Textbox(txt, { left: 50, top: 50, width: 300, fontSize: 35, fill: '#fff', fontFamily: 'Montserrat' });
+                fabricCanvas.add(t).setActiveObject(t);
+            }
+        }
+
+        function updateFabricFont(font) {
+            const active = fabricCanvas.getActiveObject();
+            if(active && active.type === 'textbox') { active.set({ fontFamily: font }); fabricCanvas.renderAll(); }
+        }
+
+        function deleteLayer() {
+            const active = fabricCanvas.getActiveObject();
+            if(active) fabricCanvas.remove(active);
+        }
+
+        function startHeaderSlides() {
+            const imgs = document.querySelectorAll('.slide-img');
+            const txt = document.getElementById('header-text');
+            const labels = ["Premium AI Hub", "Ganpati Studio", "AI Web Experts"];
+            let cur = 0;
+            setInterval(() => {
+                imgs[cur].classList.remove('active'); cur = (cur + 1) % imgs.length;
+                imgs[cur].classList.add('active'); txt.innerText = labels[cur % labels.length];
+            }, 3000);
+        }
+
+        function runAITranslate() {
+            const eng = document.getElementById('engBox').innerText;
+            document.getElementById('hinBox').innerText = "हिन्दी: " + eng;
+        }
+
+        function magicalAIVideo() {
+            const url = prompt("Enter AI Video URL:", "https://www.w3schools.com/html/mov_bbb.mp4");
+            if(url) setBoxMedia(url, 'video');
+        }
+
+        function loadFullBgMedia(e) {
+            const file = e.target.files[0];
+            const url = URL.createObjectURL(file);
+            const type = file.type.includes('video') ? 'video' : 'image';
+            setBoxMedia(url, type);
+        }
+    </script>
+</body>
+</html>
